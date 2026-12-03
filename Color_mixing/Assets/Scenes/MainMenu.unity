@@ -818,6 +818,14 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &574808532
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 574808529}
+  m_CullTransparentMesh: 1
 --- !u!114 &574808533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -834,14 +842,6 @@ MonoBehaviour:
   innerColor: {r: 1, g: 1, b: 1, a: 1}
   outerWidth: 6
   outerColor: {r: 0, g: 0, b: 0, a: 1}
---- !u!222 &574808532
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 574808529}
-  m_CullTransparentMesh: 1
 --- !u!1 &605548885
 GameObject:
   m_ObjectHideFlags: 0
@@ -2052,9 +2052,9 @@ RectTransform:
   - {fileID: 1600484859}
   m_Father: {fileID: 1699860670}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -642, y: -52.773}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: -642, y: 550.227}
   m_SizeDelta: {x: 1067.8921, y: 1125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!95 &1011065361
@@ -2113,7 +2113,7 @@ RectTransform:
   m_Father: {fileID: 1720077519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2147,6 +2147,14 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1155608093
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155608090}
+  m_CullTransparentMesh: 1
 --- !u!114 &1155608094
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2159,16 +2167,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
-  m_AspectMode: 3
+  m_AspectMode: 4
   m_AspectRatio: 2.1727273
---- !u!222 &1155608093
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1155608090}
-  m_CullTransparentMesh: 1
 --- !u!1 &1189321557
 GameObject:
   m_ObjectHideFlags: 0
@@ -2899,7 +2899,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 12.2731}
+  m_AnchoredPosition: {x: 0, y: 12.273071}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1712133539
