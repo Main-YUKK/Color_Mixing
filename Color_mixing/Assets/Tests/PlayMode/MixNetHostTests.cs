@@ -37,6 +37,7 @@ public class MixNetHostTests
     private GameObject dayObject;
     private DayCycleManager day;
     private HostTransport host;
+    private PigmentPalette palette;
 
     [SetUp]
     public void SetUp()
@@ -53,7 +54,49 @@ public class MixNetHostTests
     public void TearDown()
     {
         UnityEngine.Object.Destroy(dayObject);
+        if (palette != null) UnityEngine.Object.Destroy(palette);
         GameNet.BeginOffline();   // seperti Play di Editor tanpa lobby
+    }
+
+    [UnityTest]
+    public IEnumerator ThreePlayerHost_DisablesDemoBotsAndWaitsForRemotePlayers()
+    {
+        Assert.IsFalse(DemoSession.Active);
+        Assert.IsFalse(GameNet.Instance.IsOffline);
+        Assert.AreEqual(3, GameNet.Instance.PlayerCount);
+        var panel = new GameObject("Mixing");
+        panel.transform.SetParent(dayObject.transform);
+        panel.SetActive(false);
+        palette = ScriptableObject.CreateInstance<PigmentPalette>();
+        var pigments = new List<Pigment>();
+        for (int i = 0; i < PigmentAssignment.PigmentCount; i++)
+            pigments.Add(new Pigment { pigmentName = "Test" + i });
+        PlayTestHelpers.SetField(palette, "pigments", pigments);
+        var timer = panel.AddComponent<ClientTimer>();
+        PlayTestHelpers.SetField(timer, "cycle", day);
+        var mixing = panel.AddComponent<ColorMixingController>();
+        PlayTestHelpers.SetField(mixing, "palette", palette);
+        var voting = panel.AddComponent<ApplyRedoVoteController>();
+        PlayTestHelpers.SetField(voting, "colorMixingController", mixing);
+        var bots = panel.AddComponent<DemoBotController>();
+        panel.SetActive(true);
+        yield return null;
+
+        Assert.IsFalse(bots.enabled);
+        mixing.AddPigment(0, 0);
+        mixing.SetReady(0, true);
+        host.Receive(1, NetMessage.Create(NetMessageType.MixReady, new ReadyPayload { ready = true }));
+        yield return null;
+        Assert.AreEqual(2, mixing.ReadyCount);
+        Assert.IsFalse(voting.IsVoting);
+        host.Receive(2, NetMessage.Create(NetMessageType.MixReady, new ReadyPayload { ready = true }));
+        yield return null;
+        Assert.IsTrue(voting.IsVoting);
+        voting.CastVote(0, Vote.Redo);
+        yield return null;
+        Assert.IsTrue(voting.IsVoting);
+        Assert.AreEqual(1, voting.CountVotes(Vote.Redo));
+        Assert.AreEqual(1, mixing.MixingBowl.TotalUnits);
     }
 
     [UnityTest]

@@ -4277,6 +4277,7 @@ GameObject:
   - component: {fileID: 1904900949}
   - component: {fileID: 1904900950}
   - component: {fileID: 1904900951}
+  - component: {fileID: 1904900952}
   m_Layer: 0
   m_Name: ColorMixingController
   m_TagString: Untagged
@@ -4325,6 +4326,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ApplyRedoVoteController
   colorMixingController: {fileID: 1904900950}
+--- !u!114 &1904900952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904900947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbb3127acfbe4c82b1c05286a7d8f55d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Game::DemoBotController
+  unitsPerBot: 2
+  firstPourDelay: 1.2
+  pourInterval: 0.85
+  rotationDelay: 1.5
+  confirmDelay: 0.4
+  voteDelay: 0.45
 --- !u!1 &1970940919
 GameObject:
   m_ObjectHideFlags: 0

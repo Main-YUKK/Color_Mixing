@@ -34,7 +34,9 @@ public class ClientTimerTests
         timer = timerGo.AddComponent<ClientTimer>();
         PlayTestHelpers.SetField(timer, "cycle", cycle);
         PlayTestHelpers.SetField(timer, "startManually", true);
-        PlayTestHelpers.SetField(timer, "secondsPerClient", 1f);
+        // Countdown tests start immediately. The delayed intro has its own test below.
+        PlayTestHelpers.SetField(timer, "startDelay", 0f);
+        PlayTestHelpers.SetField(timer, "introSeconds", 0f);
     }
 
     [TearDown]
@@ -156,15 +158,20 @@ public class ClientTimerTests
     }
 
     [UnityTest]
-    public IEnumerator StartTimer_AgainResetsToFull()
+    public IEnumerator StartTimer_AlreadyRunning_PreservesTimeLeft()
     {
         Enable(1f);
         timer.StartTimer();
         yield return new WaitForSeconds(0.3f);
         Assert.Less(timer.Normalized, 1f);
+        float remaining = timer.SecondsLeft;
+        Assert.Greater(remaining, 0f);
 
         timer.StartTimer();
 
+        Assert.AreEqual(remaining, timer.SecondsLeft);
+        timer.Stop();
+        timer.StartTimer();
         Assert.AreEqual(1f, timer.Normalized, 0.0001f);
     }
 
@@ -243,15 +250,46 @@ public class ClientTimerTests
     }
 
     [Test]
-    public void ManualMode_ClientArrivalDoesNotStartTimer()
+    public void ManualMode_CountdownOnCardOff_HoldsFullUntilMixing()
     {
         var spawner = MakeSpawner();
         PlayTestHelpers.SetField(timer, "spawner", spawner);
         PlayTestHelpers.SetField(timer, "startManually", true);
+        PlayTestHelpers.SetField(timer, "countdownOnCard", false);
         Enable(1f);
 
         spawner.SpawnNext();
 
-        Assert.AreEqual(0f, timer.Normalized, 0.0001f);
+        Assert.IsTrue(timer.IsShown);
+        Assert.IsFalse(timer.IsRunning);
+        Assert.AreEqual(1f, timer.Normalized);
+        timer.StartTimer();
+        Assert.IsTrue(timer.IsRunning);
+    }
+
+    [UnityTest]
+    public IEnumerator CountdownOnCard_DelaysThenFillsBeforeCountingDown()
+    {
+        var spawner = MakeSpawner();
+        PlayTestHelpers.SetField(timer, "spawner", spawner);
+        PlayTestHelpers.SetField(timer, "countdownOnCard", true);
+        PlayTestHelpers.SetField(timer, "startDelay", 0.1f);
+        PlayTestHelpers.SetField(timer, "introSeconds", 1f);
+        float initialFill = -1f;
+        timer.Started += () => initialFill = timer.DisplayNormalized;
+        Enable(5f);
+        spawner.SpawnNext();
+        Assert.IsFalse(timer.IsShown);
+        Assert.IsFalse(timer.IsRunning);
+
+        float deadline = Time.realtimeSinceStartup + 5f;
+        while (!timer.IsRunning && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.IsTrue(timer.InIntro);
+        Assert.AreEqual(0f, initialFill);
+        Assert.AreEqual(5f, timer.SecondsLeft);
+        while (timer.SecondsLeft >= 5f && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.IsFalse(timer.InIntro);
+        Assert.Less(timer.SecondsLeft, 5f);
+        Assert.IsTrue(timer.IsRunning);
     }
 }

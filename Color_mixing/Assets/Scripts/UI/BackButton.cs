@@ -35,6 +35,8 @@ public class BackButton : MonoBehaviour
             return;
         }
 
-        SceneLoader.Load(targetSceneName);
+        string destination = DemoSession.ExitDestination(targetSceneName);
+        if (SceneLoader.Load(destination) && targetSceneName == "MainMenu")
+            DemoSession.End(destination == "Init");
     }
 }

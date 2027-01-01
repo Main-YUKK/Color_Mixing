@@ -47,6 +47,7 @@ public class CharacterSpawnerTests
         spawner.characterPrefabs = prefabs;
         spawner.spawnPoint = spawnPoint;
         spawner.spawnOnStart = spawnOnStart;
+        spawner.spawnDelay = Vector2.zero; // Exercise the inter-client gap separately.
         spawner.walk = walk;
         spawner.walkDistance = 1f;
         spawner.walkSpeed = 10f;
@@ -64,6 +65,7 @@ public class CharacterSpawnerTests
             t += Time.deltaTime;
             yield return null;
         }
+        Assert.IsFalse(spawner.IsBusy, "Client swap did not finish");
     }
 
     // ---------- Muncul ----------
@@ -141,6 +143,23 @@ public class CharacterSpawnerTests
     }
 
     // ---------- Pergantian klien ----------
+
+    [UnityTest]
+    public IEnumerator SpawnDelay_KeepsDoorEmptyAndIgnoresDuplicateRequests()
+    {
+        MakeSpawner();
+        spawner.spawnDelay = new Vector2(0.1f, 0.1f);
+        spawner.SpawnNext();
+        Assert.AreEqual(1, arrived);
+        spawner.SpawnNext();
+        Assert.IsTrue(spawner.IsBusy);
+        Assert.IsNull(spawner.Current);
+        spawner.SpawnNext();
+        Assert.AreEqual(1, arrived);
+        yield return WaitUntilIdle();
+        Assert.AreEqual(2, arrived);
+        Assert.IsNotNull(spawner.Current);
+    }
 
     [UnityTest]
     public IEnumerator SpawnNext_ReplacesOldClient()

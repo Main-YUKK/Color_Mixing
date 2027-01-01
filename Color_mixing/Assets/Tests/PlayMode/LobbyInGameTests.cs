@@ -4,6 +4,8 @@ using NUnit.Framework;
 public class LobbyInGameTests
 {
     private LobbyService lobby;
+    private int changes;
+    private void CountChange() => changes++;
 
     [SetUp]
     public void SetUp()
@@ -11,18 +13,19 @@ public class LobbyInGameTests
         lobby = LobbyService.Instance;
         Assert.IsNotNull(lobby);
         lobby.LeaveRoom();
-        lobby.Players.Clear();
-        lobby.Players.Add(new LobbyPlayer { name = "Host", isHost = true, isLocal = true });
+        lobby.CreateRoom("12345");
+        Assert.AreEqual(LobbyMode.Host, lobby.Mode);
         lobby.Players.Add(new LobbyPlayer { name = "A", isReady = true });
         lobby.Players.Add(new LobbyPlayer { name = "B", isReady = true });
+        changes = 0;
+        lobby.OnPlayersChanged += CountChange;
     }
 
     [TearDown]
     public void TearDown()
     {
-        lobby.SetInGame(false);
+        lobby.OnPlayersChanged -= CountChange;
         lobby.LeaveRoom();
-        lobby.Players.Clear();
     }
 
     [Test]
@@ -47,9 +50,8 @@ public class LobbyInGameTests
     [Test]
     public void GameEnd_NotifiesTheLobbyScreen()
     {
-        int changes = 0;
-        lobby.OnPlayersChanged += () => changes++;
         lobby.SetInGame(true);
+        Assert.AreEqual(0, changes);
 
         lobby.SetInGame(false);
 
@@ -59,13 +61,19 @@ public class LobbyInGameTests
     [Test]
     public void EndGame_WhenNoGameWasRunning_ChangesNothing()
     {
-        int changes = 0;
-        lobby.OnPlayersChanged += () => changes++;
-
         MatchStarter.EndGame();
 
         Assert.AreEqual(0, changes);
         Assert.IsTrue(lobby.Players.Exists(p => p.isReady), "tanpa game, centang ready tidak disentuh");
+    }
+
+    [Test]
+    public void GameEnd_WithoutRoom_DoesNotNotify()
+    {
+        lobby.LeaveRoom();
+        lobby.SetInGame(true);
+        lobby.SetInGame(false);
+        Assert.AreEqual(0, changes);
     }
 
     [Test]

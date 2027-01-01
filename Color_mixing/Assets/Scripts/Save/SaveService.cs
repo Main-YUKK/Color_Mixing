@@ -21,14 +21,21 @@ public static class SaveService
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ClearOnPlay() => Active = null;
 
-    public static void SetActive(SaveFile file) => Active = file;
+    private static bool InScope(SaveFile file) =>
+        !DemoSession.Active && file != null && !string.IsNullOrEmpty(file.id) &&
+        file.id == Path.GetFileName(file.id);
+
+    public static void SetActive(SaveFile file)
+    {
+        if (file == null || InScope(file)) Active = file;
+    }
     public static void ClearActive() => Active = null;
 
     // Semua save, yang terakhir diubah paling atas. File rusak dilewati.
     public static List<SaveFile> LoadAll()
     {
         var list = new List<SaveFile>();
-        if (!Directory.Exists(Dir)) return list;
+        if (DemoSession.Active || !Directory.Exists(Dir)) return list;
 
         var files = new DirectoryInfo(Dir).GetFiles("*.json");
         Array.Sort(files, (a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
@@ -38,7 +45,8 @@ public static class SaveService
             try
             {
                 var save = JsonUtility.FromJson<SaveFile>(File.ReadAllText(f.FullName));
-                if (save != null && !string.IsNullOrEmpty(save.id)) list.Add(save);
+                if (save == null || save.id + ".json" != f.Name || save.nextDay < 1) continue;
+                if (InScope(save)) list.Add(save);
             }
             catch (Exception e)
             {
@@ -52,10 +60,12 @@ public static class SaveService
     // Belum ada save aktif = game baru, jadi file dibuat dari room saat ini.
     public static void RecordDayCompleted(int day)
     {
-        // Hanya host yang menyimpan.
+        // Demo progress exists only in the running day cycle.
+        if (DemoSession.Active) return;
         if (LobbyService.Instance != null && LobbyService.Instance.Mode == LobbyMode.Client) return;
 
         if (Active == null) Active = CreateFromLobby();
+        if (!InScope(Active)) return;
         Active.completedDay = day;
         Active.nextDay = day + 1;
         Write(Active);
@@ -64,7 +74,7 @@ public static class SaveService
     // Game over: sesi berikutnya mulai dari Day 1. File dan nama room tetap ada.
     public static void ResetActiveProgress()
     {
-        if (Active == null) return;
+        if (!InScope(Active)) return;
         Active.completedDay = 0;
         Active.nextDay = 1;
         Write(Active);
@@ -72,6 +82,7 @@ public static class SaveService
 
     public static void Rename(SaveFile file, string newName)
     {
+        if (!InScope(file)) return;
         newName = (newName ?? "").Trim();
         if (newName.Length == 0) return;
         if (newName.Length > LobbyService.MaxRoomNameLength) newName = newName.Substring(0, LobbyService.MaxRoomNameLength);
@@ -82,6 +93,7 @@ public static class SaveService
 
     public static void Delete(SaveFile file)
     {
+        if (!InScope(file)) return;
         try { File.Delete(PathOf(file.id)); }
         catch (Exception e) { Debug.LogError("[Save] Gagal menghapus: " + e.Message); }
 
