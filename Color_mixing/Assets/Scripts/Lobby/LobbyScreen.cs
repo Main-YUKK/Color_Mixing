@@ -60,6 +60,12 @@ public class LobbyScreen : MonoBehaviour
         CheckReferences();
         SyncStatusFrameSize();
 
+        if (DemoSession.Active)
+        {
+            ShowDemoLobby(DemoSession.Current);
+            return;
+        }
+
         service = LobbyService.Instance;
         if (service == null)
         {
@@ -117,6 +123,30 @@ public class LobbyScreen : MonoBehaviour
         Refresh();
     }
 
+    private void ShowDemoLobby(DemoSession demo)
+    {
+        // Use the normal roster visuals without subscribing to room events or enabling kicks.
+        hostSlot.Show(demo.Players[0], false);
+        leftSlot.Show(demo.Players[1], false);
+        rightSlot.Show(demo.Players[2], false);
+        roomNameText.text = "Demo Mode";
+        roomCodeText.enableAutoSizing = true;
+        roomCodeText.fontSizeMax = 50;
+        roomCodeText.fontSizeMin = 32;
+        roomCodeText.text = "Kamu + 2 bot";
+        if (editRoomNameButton != null)
+        {
+            editRoomNameButton.gameObject.SetActive(false);
+            CenterRoomTitle(false);
+        }
+        if (roomNameInput != null) roomNameInput.gameObject.SetActive(false);
+        (statusFrame != null ? statusFrame : statusText.gameObject).SetActive(false);
+        readyButton.gameObject.SetActive(false);
+        playButton.gameObject.SetActive(true);
+        playButton.interactable = demo.OwnsNetwork;
+        playButton.onClick.AddListener(OnPlayClicked);
+    }
+
     private void OnDestroy()
     {
         if (readyButton != null) readyButton.onClick.RemoveListener(OnReadyClicked);
@@ -136,7 +166,7 @@ public class LobbyScreen : MonoBehaviour
     // Dipanggil dari BackButton (On Before Back)
     public void LeaveRoom()
     {
-        LobbyService.Instance.LeaveRoom();
+        if (!DemoSession.Active) LobbyService.Instance.LeaveRoom();
     }
 
     private void HandleRoomClosed(string reason)
@@ -321,6 +351,12 @@ public class LobbyScreen : MonoBehaviour
     // Host menekan Play: semua device memuat scene game bersamaan (START -> SCENE_READY -> GO).
     private void OnPlayClicked()
     {
+        if (DemoSession.Active)
+        {
+            if (DemoSession.Current.OwnsNetwork && MatchStarter.HostStart(gameSceneName, 1))
+                playButton.interactable = false;
+            return;
+        }
         if (service == null || !service.CanStart) return;
 
         int day = SaveService.Active != null ? SaveService.Active.nextDay : 1;

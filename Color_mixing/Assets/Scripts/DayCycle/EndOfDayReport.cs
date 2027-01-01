@@ -138,7 +138,7 @@ public class EndOfDayReport : MonoBehaviour
             yield return Slam(stamp.transform, 2.2f, stampSeconds);
         }
 
-        if (savedMessage != null)
+        if (!DemoSession.Active && savedMessage != null)
         {
             yield return Wait(savedDelay);
             savedMessage.SetActive(true);

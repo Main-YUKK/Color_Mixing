@@ -96,6 +96,13 @@ public class MatchSession : MonoBehaviour, ILeaveActions
     // Keluar dari game: sesi jaringan ditutup, room ditinggalkan, kembali ke menu utama.
     public void GoMainMenu()
     {
+        if (DemoSession.Active)
+        {
+            string destination = DemoSession.ExitDestination(MainMenuScene);
+            DemoSession.End(destination == "Init");
+            StartCoroutine(LoadWhenFree(destination));
+            return;
+        }
         MatchStarter.EndGame();
         GameNet.End();
         if (LobbyService.Instance != null) LobbyService.Instance.LeaveRoom();

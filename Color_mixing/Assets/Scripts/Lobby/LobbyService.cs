@@ -301,6 +301,7 @@ public class LobbyService : MonoBehaviour
     // code / customName diisi saat membuka kembali room dari file save (kode kosong atau tidak valid = acak).
     public string CreateRoom(string code = null, string customName = null)
     {
+        if (DemoSession.Active) return null;
         LastMessage = null;
         ResetSession();
         Mode = LobbyMode.Host;
@@ -317,6 +318,7 @@ public class LobbyService : MonoBehaviour
     // Pemain: masuk room dengan kode. Return false kalau format kode salah.
     public bool JoinRoom(string code)
     {
+        if (DemoSession.Active) return false;
         if (string.IsNullOrEmpty(code) || code.Length != 5 || !int.TryParse(code, out _))
             return false;
 
@@ -1148,7 +1150,10 @@ public class LobbyService : MonoBehaviour
         roomNameVersion++;
         session++;
 #if !UNITY_EDITOR
-        try { GKMatchmaker.Shared.Cancel(); } catch { }
+        if (Mode != LobbyMode.None || match != null)
+        {
+            try { GKMatchmaker.Shared.Cancel(); } catch { }
+        }
         if (match != null)
         {
             try { match.Disconnect(); } catch { }

@@ -32,6 +32,7 @@ public class ClientArrivalSequenceTests
         spawner.characterPrefabs = prefabs;
         spawner.spawnPoint = New("SpawnPoint").transform;
         spawner.spawnOnStart = false;
+        spawner.spawnDelay = Vector2.zero;
         spawner.walk = false;           // klien langsung tiba; test jalan memakai walk = true
         spawner.walkDistance = 1f;
         spawner.walkSpeed = 10f;
@@ -80,6 +81,7 @@ public class ClientArrivalSequenceTests
             t += Time.deltaTime;
             yield return null;
         }
+        Assert.IsFalse(spawner.IsBusy, "Client swap did not finish");
     }
 
     // ---------- Awal ----------

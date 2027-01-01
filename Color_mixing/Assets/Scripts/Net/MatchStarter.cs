@@ -102,7 +102,7 @@ public class MatchStarter : MonoBehaviour
             return false;
         }
         WaitingForGo = true;
-        LobbyService.Instance?.SetInGame(true);   // lobby tidak boleh membuka slot / menyusun ulang match selama game
+        if (!DemoSession.Active) LobbyService.Instance?.SetInGame(true);   // lobby tidak boleh membuka slot / menyusun ulang match selama game
         return true;
     }
 

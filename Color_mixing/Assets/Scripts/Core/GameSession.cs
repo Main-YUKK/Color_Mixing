@@ -24,6 +24,7 @@ public static class GameSession
     public static void StartRun(int startDay)
     {
         Bag = null;
+        AppliedColor = default;
         Day = startDay;
         ClientIndex = 0;
         CurrentRequest = null;

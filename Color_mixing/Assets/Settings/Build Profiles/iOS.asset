@@ -41,12 +41,6 @@ MonoBehaviour:
     m_path: Assets/Scenes/SaveFiles.unity
     m_guid: 639d03d15b8654a2685ae615a6ef5cfc
   - m_enabled: 1
-    m_path: Assets/Scenes/ColorMixing.unity
-    m_guid: b0948b7408ec04a428e826fd2ba2718f
-  - m_enabled: 1
-    m_path: Assets/Scenes/ClientArrival.unity
-    m_guid: 8c9cfa26abfee488c85f1582747f6a02
-  - m_enabled: 1
     m_path: Assets/Scenes/Tutorial.unity
     m_guid: 463dd2f653dc4479cb7c392537e2d4a7
   m_HasScriptingDefines: 0

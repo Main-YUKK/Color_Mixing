@@ -113,3 +113,6 @@ InitTestScene*.unity*
 # macOS metadata
 # --------------------------------------------------
 .DS_Store
+
+# Local project documentation
+/Docs/

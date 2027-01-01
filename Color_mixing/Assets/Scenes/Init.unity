@@ -149,8 +149,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameCenterLogin
   mainMenuScene: MainMenu
-  maxRetries: 3
-  retryDelaySeconds: 3
+  timeoutSeconds: 10
+  popup: {fileID: 5956800966130599612, guid: d6e62ce7fd6af4dda9eb9e13163a225c, type: 3}
 --- !u!4 &390536769
 Transform:
   m_ObjectHideFlags: 0

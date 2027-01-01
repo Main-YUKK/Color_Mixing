@@ -19,6 +19,8 @@ public class PauseMenu : MonoBehaviour
     // Teks penjelasan di prefab: satu untuk hari 1, satu untuk hari 2 dst. ("progress tersimpan di hari sebelumnya").
     private GameObject dayOneText;
     private GameObject laterDayText;
+    // The overlay persists across scenes, including the switch back to multiplayer.
+    private readonly System.Collections.Generic.List<(TMP_Text label, string online, string demo)> messages = new();
     private const string DayOneTextName = "TextBackgroundday1";
     private const string LaterDayTextName = "TextBackground";
 
@@ -97,6 +99,18 @@ public class PauseMenu : MonoBehaviour
             else if (t.name == LaterDayTextName) laterDayText = t.gameObject;
         }
 
+        foreach (var label in card.GetComponentsInChildren<TMP_Text>(true))
+        {
+            string demo = label.name switch
+            {
+                "DescriptionText" => "Demo Mode - Waktu tetap berjalan.\n\n",
+                "DescriptionText2" => "\nProgres demo tidak disimpan.",
+                "DescriptionText3" => "(Mulai lagi dari hari pertama saat masuk.)",
+                _ => null
+            };
+            if (demo != null) messages.Add((label, label.text, demo));
+        }
+
         foreach (var button in card.GetComponentsInChildren<Button>(true))
         {
             switch (button.gameObject.name)
@@ -112,6 +126,8 @@ public class PauseMenu : MonoBehaviour
     // Hari 1: tidak ada progress yang tersimpan, jadi tampilkan teks hari 1. Hari 2 dst: teks dengan catatan progress.
     private void ShowDayText()
     {
+        foreach (var message in messages)
+            message.label.text = DemoSession.Active ? message.demo : message.online;
         bool dayOne = GameSession.Day <= 1;
         if (dayOneText != null) dayOneText.SetActive(dayOne);
         if (laterDayText != null) laterDayText.SetActive(!dayOne);
